@@ -4,9 +4,9 @@ const CONFIG = {
   minGB: 1,
   maxGB: 500,
   // --- Supabase (از Project Settings > API بردار). خالی بگذاری، سایت روی localStorage کار می‌کند ---
-  supabaseUrl: "",   // مثل https://abcdxyz.supabase.co
-  supabaseKey: "",   // کلید anon / public (نه service_role!)
-  adminTelegram: "YOUR_TELEGRAM_ID", // آیدی تلگرام خودت بدون @ (برای دکمه ارسال رسید)
+  supabaseUrl: "sb_publishable_vrzSi3c67U8rgrP3HZNBMg_RKA19v-P",   // مثل https://abcdxyz.supabase.co
+  supabaseKey: "https://naxqswyinntrfwllifzf.supabase.co/",   // کلید anon / public (نه service_role!)
+  adminTelegram: "kadrox1", 
   storageKey: "soulvpn_orders_v1",
 };
 /* ================================================================ */
