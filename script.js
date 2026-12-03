@@ -159,8 +159,11 @@ const NEXT_LABEL = { pending: "تأیید پرداخت", paid: "ثبت تحوی�
 let filter = "all", query = "", cache = [], poll;
 
 async function isAdmin() {
-  if (!sb) return sessionStorage.getItem("soul_admin") === "1";
-  const { data } = await sb.auth.getSession(); return !!data.session;
+  if (!sb) return false;
+
+  const { data, error } = await sb.rpc("is_soul_vpn_admin");
+
+  return !error && data === true;
 }
 async function loadAdmin() {
   try { cache = await db.list(); renderAdmin(); }
