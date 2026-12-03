@@ -181,6 +181,32 @@ $("#adminOpen").addEventListener("click", async () => {
 });
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
+
+  const bad = msg => {
+    $("#loginErr").textContent = msg;
+    const i = $("#adminPass");
+    i.classList.remove("bad");
+    void i.offsetWidth;
+    i.classList.add("bad");
+  };
+
+  if (!sb) return bad("اتصال دیتابیس برقرار نیست.");
+
+  const { error } = await sb.auth.signInWithPassword({
+    email: $("#adminEmail").value.trim(),
+    password: $("#adminPass").value
+  });
+
+  if (error) return bad("ایمیل یا رمز اشتباه است.");
+
+  if (!(await isAdmin())) {
+    await sb.auth.signOut();
+    return bad("این حساب دسترسی مدیریت Soul VPN ندارد.");
+  }
+
+  closeModal($("#loginModal"));
+  await showAdmin();
+});
   const bad = msg => { $("#loginErr").textContent = msg; const i = $("#adminPass"); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); };
   if (sb) {
     const { error } = await sb.auth.signInWithPassword({ email: $("#adminEmail").value.trim(), password: $("#adminPass").value });
