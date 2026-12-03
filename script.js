@@ -4,8 +4,8 @@ const CONFIG = {
   minGB: 1,
   maxGB: 500,
   // --- Supabase (از Project Settings > API بردار). خالی بگذاری، سایت روی localStorage کار می‌کند ---
-  supabaseUrl: "https://naxqswyinntrfwllifzf.supabase.co/",   // مثل https://abcdxyz.supabase.co
-  supabaseKey: "sb_publishable_vrzSi3c67U8rgrP3HZNBMg_RKA19v-P",   // کلید anon / public (نه service_role!)
+  supabaseUrl: "https://uzfrbjmlhwletmjaekpc.supabase.co",
+supabaseKey: "sb_publishable_PY3TigaXw6sian3C71pjeg_OOTqqJJi",
   adminTelegram: "kadrox1", 
   storageKey: "soulvpn_orders_v1",
 };
