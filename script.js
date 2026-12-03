@@ -1,6 +1,6 @@
 /* ================= تنظیمات (اینجا را ویرایش کن) ================= */
 const CONFIG = {
-  pricePerGB: 5600,
+  pricePerGB: 8500,
   minGB: 1,
   maxGB: 500,
   // --- Supabase (از Project Settings > API بردار). خالی بگذاری، سایت روی localStorage کار می‌کند ---
