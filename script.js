@@ -176,8 +176,18 @@ async function showAdmin() {
 $("#loginEmailWrap").hidden = !sb;
 $("#adminOpen").addEventListener("click", async () => {
   if (await isAdmin()) return showAdmin();
-  $("#adminPass").value = ""; $("#loginErr").textContent = ""; openModal("#loginModal");
-  setTimeout(() => ($("#loginEmailWrap").hidden ? $("#adminPass") : $("#adminEmail")).focus(), 60);
+  $("#adminOpen").addEventListener("click", async () => {
+  if (await isAdmin()) return showAdmin();
+
+  $("#adminPass").value = "";
+  $("#loginErr").textContent = "";
+  openModal("#loginModal");
+
+  setTimeout(() => {
+    ($("#loginEmailWrap").hidden
+      ? $("#adminPass")
+      : $("#adminEmail")).focus();
+  }, 60);
 });
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
