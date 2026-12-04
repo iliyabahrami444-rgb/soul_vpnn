@@ -1,0 +1,349 @@
+/* ================= تنظیمات (اینجا را ویرایش کن) ================= */
+const CONFIG = {
+  pricePerGB: 5600,
+  minGB: 1,
+  maxGB: 500,
+  // --- Supabase (از Project Settings > API بردار). خالی بگذاری، سایت روی localStorage کار می‌کند ---
+  supabaseUrl: "",   // مثل https://abcdxyz.supabase.co
+  supabaseKey: "",   // کلید anon / public (نه service_role!)
+  adminTelegram: "YOUR_TELEGRAM_ID", // آیدی تلگرام خودت بدون @ (برای دکمه ارسال رسید)
+  storageKey: "soulvpn_orders_v1",
+};
+/* ================================================================ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fa = n => Number(n).toLocaleString("fa-IR");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const toEn = s => String(s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+/* ---------- ذخیره‌سازی ---------- */
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || []; } catch { return []; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch {} },
+};
+
+
+/* ---------- لایه دیتابیس (Supabase یا localStorage) ---------- */
+const sb = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase)
+  ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
+const fromRow = r => ({ no: r.order_no, name: r.name, phone: r.phone, tg: r.telegram, gb: r.gb, price: Number(r.price), note: r.note || "", status: r.status, at: Date.parse(r.created_at) });
+const db = {
+  async add(o) {
+    if (!sb) { const l = store.get(); l.unshift(o); store.set(l); return; }
+    const { error } = await sb.from("orders").insert({ order_no: o.no, name: o.name, phone: o.phone, telegram: o.tg, gb: o.gb, price: o.price, note: o.note || null });
+    if (error) throw error;
+  },
+  async list() {
+    if (!sb) return store.get();
+    const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+    if (error) throw error; return data.map(fromRow);
+  },
+  async track(no, tg) {
+    no = no.trim().toUpperCase(); tg = tg.trim().replace(/^@/, "").toLowerCase();
+    if (!sb) { const o = store.get().find(x => x.no === no && x.tg.toLowerCase() === tg); return o ? { status: o.status, gb: o.gb, price: o.price, at: o.at } : null; }
+    const { data, error } = await sb.rpc("track_order", { p_order_no: no, p_telegram: tg });
+    if (error) throw error;
+    const r = data && data[0]; return r ? { status: r.status, gb: r.gb, price: Number(r.price), at: Date.parse(r.created_at) } : null;
+  },
+  async setStatus(no, status) {
+    if (!sb) { const l = store.get(), o = l.find(x => x.no === no); if (o) o.status = status; store.set(l); return; }
+    const { error } = await sb.from("orders").update({ status }).eq("order_no", no); if (error) throw error;
+  },
+  async remove(no) {
+    if (!sb) { store.set(store.get().filter(x => x.no !== no)); return; }
+    const { error } = await sb.from("orders").delete().eq("order_no", no); if (error) throw error;
+  },
+  async clear() {
+    if (!sb) { store.set([]); return; }
+    const { error } = await sb.from("orders").delete().neq("order_no", ""); if (error) throw error;
+  },
+};
+
+/* ---------- ابزارها ---------- */
+let toastT;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copy(text, msg = "کپی شد") {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast(msg);
+}
+function openModal(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
+function closeModal(el) { el.hidden = true; if (!$$(".modal").some(m => !m.hidden)) document.body.style.overflow = ""; }
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeModal(e.target.closest(".modal"));
+  else if (e.target.classList.contains("modal") && !e.target.classList.contains("full")) closeModal(e.target);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal").forEach(m => !m.hidden && closeModal(m)); });
+
+/* ---------- قیمت و حجم ---------- */
+const gbNum = $("#gbNum"), gbRange = $("#gbRange");
+let shown = 0, tween;
+function clampGB(v) { v = Math.round(Number(toEn(v)) || CONFIG.minGB); return Math.min(CONFIG.maxGB, Math.max(CONFIG.minGB, v)); }
+function animateTotal(to) {
+  cancelAnimationFrame(tween);
+  const from = shown, t0 = performance.now();
+  const tick = t => {
+    const k = Math.min(1, (t - t0) / 380), e = 1 - Math.pow(1 - k, 3);
+    shown = Math.round(from + (to - from) * e);
+    $("#totalNum").textContent = fa(shown);
+    if (k < 1) tween = requestAnimationFrame(tick);
+  };
+  tween = requestAnimationFrame(tick);
+}
+function setGB(v, fromInput) {
+  v = clampGB(v);
+  if (!fromInput) gbNum.value = v;
+  gbRange.value = v;
+  gbRange.style.setProperty("--p", ((v - CONFIG.minGB) / (CONFIG.maxGB - CONFIG.minGB)) * 100 + "%");
+  $("#calcLine").textContent = `${fa(v)} گیگ × ${fa(CONFIG.pricePerGB)} تومان`;
+  animateTotal(v * CONFIG.pricePerGB);
+  $$("#chips button").forEach(b => b.classList.toggle("on", +b.dataset.gb === v));
+  return v;
+}
+gbRange.addEventListener("input", () => setGB(gbRange.value));
+gbNum.addEventListener("input", () => { if (gbNum.value !== "") setGB(gbNum.value, true); });
+gbNum.addEventListener("blur", () => setGB(gbNum.value));
+$$(".step").forEach(b => b.addEventListener("click", () => setGB(clampGB(gbNum.value) + +b.dataset.step)));
+$("#chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setGB(b.dataset.gb); });
+$("#priceFact").textContent = fa(CONFIG.pricePerGB);
+setGB(10);
+$("#copyCard").addEventListener("click", () => copy("6219861950186808", "شماره کارت کپی شد"));
+$("#cardNum").addEventListener("click", () => copy("6219861950186808", "شماره کارت کپی شد"));
+
+/* ---------- ثبت سفارش ---------- */
+const form = $("#orderForm");
+function fail(id, msg) {
+  const i = $("#" + id); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad");
+  $(`.err[data-for="${id}"]`).textContent = msg; return false;
+}
+$$("#orderForm input, #orderForm textarea").forEach(i => i.addEventListener("input", () => {
+  i.classList.remove("bad"); const e = $(`.err[data-for="${i.id}"]`); if (e) e.textContent = "";
+}));
+const newOrderNo = () => "SV-" + Math.floor(10000 + Math.random() * 89999);
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("#fName").value.trim();
+  const phone = toEn($("#fPhone").value.trim()).replace(/[\s-]/g, "");
+  const tg = $("#fTg").value.trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "");
+  let ok = true;
+  if (name.length < 3) ok = fail("fName", "نام را کامل وارد کن.");
+  if (!/^(\+98|0098|0)?9\d{9}$/.test(phone)) ok = fail("fPhone", "شماره موبایل معتبر نیست (مثلاً 09123456789).");
+  if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) ok = fail("fTg", "آیدی تلگرام باید ۵ تا ۳۲ حرف انگلیسی، عدد یا _ باشد.");
+  if (!ok) { toast("فیلدهای قرمز را اصلاح کن"); return; }
+
+  const gb = clampGB(gbNum.value), btn = form.querySelector("button[type=submit]");
+  const order = { no: newOrderNo(), name, phone, tg, gb, price: gb * CONFIG.pricePerGB, note: $("#fNote").value.trim(), status: "pending", at: Date.now() };
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "در حال ثبت…";
+  try {
+    for (let t = 0; ; t++) {
+      try { await db.add(order); break; }
+      catch (err) { if (err.code === "23505" && t < 4) order.no = newOrderNo(); else throw err; }
+    }
+  } catch (err) {
+    console.error(err); toast("ثبت نشد. اینترنت را بررسی و دوباره تلاش کن");
+    btn.disabled = false; btn.textContent = label; return;
+  }
+  btn.disabled = false; btn.textContent = label;
+
+  try { localStorage.setItem("soul_last", JSON.stringify({ no: order.no, tg })); } catch {}
+  $("#tNo").value = order.no; $("#tTg").value = "@" + tg;
+  $("#okNo").textContent = order.no;
+  $("#okSummary").textContent = `${fa(gb)} گیگ · ${fa(order.price)} تومان`;
+  const msg = `سلام، رسید پرداخت سفارش ${order.no}\nحجم: ${gb} گیگ\nمبلغ: ${order.price.toLocaleString("en")} تومان\nآیدی من: @${tg}`;
+  $("#okTg").href = `https://t.me/${CONFIG.adminTelegram}?text=${encodeURIComponent(msg)}`;
+  $("#okCopy").onclick = () => copy(order.no, "شماره پیگیری کپی شد");
+  openModal("#okModal");
+  form.reset(); setGB(10);
+});
+
+/* ---------- پنل ادمین ---------- */
+const STATUS = { pending: "در انتظار پرداخت", paid: "پرداخت شده", done: "کانفیگ تحویل شد" };
+const NEXT = { pending: "paid", paid: "done", done: "pending" };
+const NEXT_LABEL = { pending: "تأیید پرداخت", paid: "ثبت تحویل کانفیگ", done: "برگشت به انتظار" };
+let filter = "all", query = "", cache = [], poll;
+
+async function isAdmin() {
+  if (!sb) return sessionStorage.getItem("soul_admin") === "1";
+  const { data } = await sb.auth.getSession(); return !!data.session;
+}
+async function loadAdmin() {
+  try { cache = await db.list(); renderAdmin(); }
+  catch (err) { console.error(err); toast("خواندن سفارش‌ها ناموفق بود"); }
+}
+async function showAdmin() {
+  openModal("#adminModal"); await loadAdmin();
+  clearInterval(poll); poll = setInterval(() => { if (!$("#adminModal").hidden) loadAdmin(); else clearInterval(poll); }, 15000);
+}
+$("#loginEmailWrap").hidden = !sb;
+$("#adminOpen").addEventListener("click", async () => {
+  if (await isAdmin()) return showAdmin();
+  $("#adminPass").value = ""; $("#loginErr").textContent = ""; openModal("#loginModal");
+  setTimeout(() => ($("#loginEmailWrap").hidden ? $("#adminPass") : $("#adminEmail")).focus(), 60);
+});
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const bad = msg => { $("#loginErr").textContent = msg; const i = $("#adminPass"); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); };
+  if (sb) {
+    const { error } = await sb.auth.signInWithPassword({ email: $("#adminEmail").value.trim(), password: $("#adminPass").value });
+    if (error) return bad("ایمیل یا رمز اشتباه است.");
+  } else {
+    if ($("#adminPass").value !== (CONFIG.adminPassword || "soul@2026")) return bad("رمز اشتباه است.");
+    sessionStorage.setItem("soul_admin", "1");
+  }
+  closeModal($("#loginModal")); showAdmin();
+});
+$("#logoutBtn").addEventListener("click", async () => {
+  if (sb) await sb.auth.signOut(); sessionStorage.removeItem("soul_admin");
+  clearInterval(poll); closeModal($("#adminModal")); toast("از پنل خارج شدی");
+});
+$("#adminSearch").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderAdmin(); });
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f; $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderAdmin();
+});
+$("#clearBtn").addEventListener("click", async () => {
+  if (cache.length && confirm("همه سفارش‌ها برای همیشه حذف شوند؟")) {
+    try { await db.clear(); toast("همه حذف شد"); loadAdmin(); } catch { toast("حذف ناموفق بود"); }
+  }
+});
+$("#exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(cache, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "soulvpn-orders.json"; a.click(); URL.revokeObjectURL(a.href);
+});
+$("#orderList").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const o = cache.find(x => x.no === b.dataset.no); if (!o) return;
+  try {
+    if (b.dataset.act === "tg") return copy("@" + o.tg, "آیدی کپی شد");
+    if (b.dataset.act === "next") await db.setStatus(o.no, NEXT[o.status]);
+    if (b.dataset.act === "del") { if (!confirm(`سفارش ${o.no} حذف شود؟`)) return; await db.remove(o.no); }
+    loadAdmin();
+  } catch (err) { console.error(err); toast("عملیات ناموفق بود"); }
+});
+function renderAdmin() {
+  const all = cache;
+  $("#stCount").textContent = fa(all.length);
+  $("#stGb").textContent = fa(all.reduce((s, o) => s + o.gb, 0));
+  $("#stSum").textContent = fa(all.reduce((s, o) => s + o.price, 0));
+  $("#stPend").textContent = fa(all.filter(o => o.status === "pending").length);
+  const rows = all.filter(o => (filter === "all" || o.status === filter) &&
+    (!query || [o.no, o.name, o.tg, o.phone].some(v => String(v).toLowerCase().includes(query))));
+  $("#orderList").innerHTML = rows.length ? rows.map((o, i) => `
+    <article class="o" style="animation-delay:${Math.min(i, 8) * 40}ms">
+      <div class="o-head"><span class="o-no" dir="ltr">${esc(o.no)}</span><span class="badge ${o.status}">${STATUS[o.status]}</span></div>
+      <div class="o-grid">
+        <div><span>نام کاربر</span><b>${esc(o.name)}</b></div>
+        <div><span>آیدی تلگرام</span><b dir="ltr" style="text-align:right">@${esc(o.tg)}</b></div>
+        <div><span>شماره تماس</span><b dir="ltr" style="text-align:right">${esc(o.phone)}</b></div>
+        <div><span>میزان کانفیگ</span><b>${fa(o.gb)} گیگ</b></div>
+        <div><span>مبلغ</span><b>${fa(o.price)} تومان</b></div>
+        <div><span>زمان ثبت</span><b>${new Date(o.at).toLocaleString("fa-IR")}</b></div>
+        ${o.note ? `<div style="grid-column:1/-1"><span>توضیحات</span><b>${esc(o.note)}</b></div>` : ""}
+      </div>
+      <div class="o-act">
+        <button class="btn primary sm" data-act="next" data-no="${esc(o.no)}">${NEXT_LABEL[o.status]}</button>
+        <button class="btn ghost sm" data-act="tg" data-no="${esc(o.no)}">کپی آیدی تلگرام</button>
+        <a class="btn ghost sm" target="_blank" rel="noopener" href="https://t.me/${esc(o.tg)}">باز کردن چت</a>
+        <button class="btn ghost sm danger" data-act="del" data-no="${esc(o.no)}">حذف</button>
+      </div>
+    </article>`).join("") : `<div class="empty">سفارشی پیدا نشد.</div>`;
+}
+
+/* ---------- چشم زنده ---------- */
+(() => {
+  const iris = $("#iris-g"), lid = $("#lid"), eye = $("#eye");
+  const move = (x, y) => {
+    const r = eye.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .55;
+    const dx = Math.max(-1, Math.min(1, (x - cx) / (innerWidth / 2))), dy = Math.max(-1, Math.min(1, (y - cy) / (innerHeight / 2)));
+    iris.style.transform = `translate(${dx * 38}px,${dy * 16}px)`;
+  };
+  addEventListener("pointermove", e => move(e.clientX, e.clientY));
+  addEventListener("deviceorientation", e => { if (e.gamma != null) move(innerWidth / 2 + e.gamma * 8, innerHeight / 2 + (e.beta - 45) * 6); });
+  const blink = () => { lid.setAttribute("height", 230); setTimeout(() => lid.setAttribute("height", 0), 130); setTimeout(blink, 2200 + Math.random() * 3500); };
+  setTimeout(blink, 2500);
+  const g = $(".glitch"); setInterval(() => { g.classList.add("on"); setTimeout(() => g.classList.remove("on"), 160); }, 4200);
+  eye.addEventListener("click", () => { lid.setAttribute("height", 230); setTimeout(() => lid.setAttribute("height", 0), 160); });
+})();
+
+/* ---------- پس‌زمینه ذرات سبز ---------- */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("#bg"), x = c.getContext("2d"); let w, h, pts = [], m = { x: -999, y: -999 };
+  const init = () => {
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    const n = Math.min(70, Math.floor(w * h / 22000));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.5 + .5 }));
+  };
+  addEventListener("resize", init); addEventListener("pointermove", e => { m.x = e.clientX; m.y = e.clientY; });
+  (function loop() {
+    x.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
+      x.fillStyle = "rgba(77,255,61,.55)"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+      for (const q of pts) {
+        const d = Math.hypot(p.x - q.x, p.y - q.y);
+        if (d < 120) { x.strokeStyle = `rgba(77,255,61,${(1 - d / 120) * .14})`; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke(); }
+      }
+      const dm = Math.hypot(p.x - m.x, p.y - m.y);
+      if (dm < 170) { x.strokeStyle = `rgba(157,255,160,${(1 - dm / 170) * .5})`; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(m.x, m.y); x.stroke(); }
+    }
+    requestAnimationFrame(loop);
+  })();
+  init();
+})();
+
+/* ---------- پیگیری سفارش ---------- */
+(() => {
+  try { const l = JSON.parse(localStorage.getItem("soul_last")); if (l) { $("#tNo").value = l.no; $("#tTg").value = "@" + l.tg; } } catch {}
+  const LV = { pending: 1, paid: 2, done: 3 };
+  const MSG = {
+    pending: "سفارشت ثبت شده و منتظر <b>تأیید پرداخت</b> است. اگر واریز کرده‌ای، رسید را در تلگرام بفرست.",
+    paid: "پرداختت <b>تأیید شد</b>. کانفیگ به‌زودی در تلگرام برایت ارسال می‌شود.",
+    done: "کانفیگ <b>تحویل داده شد</b>. پیام‌های تلگرامت را بررسی کن.",
+  };
+  const form = $("#trackForm"), box = $("#trackRes");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const no = $("#tNo").value, tg = $("#tTg").value, btn = form.querySelector("button");
+    if (!no.trim() || !tg.trim()) { toast("هر دو فیلد را پر کن"); return; }
+    btn.disabled = true; const t = btn.textContent; btn.textContent = "در حال بررسی…";
+    try {
+      const r = await db.track(no, tg); box.hidden = false;
+      if (!r) box.innerHTML = `<p class="tr-bad">سفارشی با این شماره پیگیری و آیدی پیدا نشد.</p>`;
+      else {
+        const lv = LV[r.status], steps = ["ثبت سفارش", "تأیید پرداخت", "تحویل کانفیگ"];
+        box.innerHTML = `<ol class="tl">${steps.map((n, i) => `<li class="${i < lv ? "done" : i === lv ? "cur" : ""}"><i>${i < lv ? "✓" : fa(i + 1)}</i>${n}</li>`).join("")}</ol>
+          <p class="tr-msg">${MSG[r.status]}</p>
+          <div class="tr-meta"><span>${fa(r.gb)} گیگ</span><span>${fa(r.price)} تومان</span><span>${new Date(r.at).toLocaleDateString("fa-IR")}</span></div>`;
+      }
+    } catch (err) { console.error(err); toast("بررسی ناموفق بود. دوباره تلاش کن"); }
+    btn.disabled = false; btn.textContent = t;
+  });
+})();
+
+/* ---------- جلوه‌های ظاهری ---------- */
+(() => {
+  // اسپات‌لایت دنبال‌کننده موس روی کارت‌ها
+  document.addEventListener("pointermove", e => {
+    const el = e.target.closest && e.target.closest(".card,.step-list article"); if (!el) return;
+    const r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px");
+  });
+  // کارت بانکی سه‌بعدی
+  const cb = $("#cardBox"); cb.insertAdjacentHTML("beforeend", '<span class="shine"></span>');
+  cb.addEventListener("pointermove", e => {
+    const r = cb.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    cb.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(0)`;
+  });
+  cb.addEventListener("pointerleave", () => cb.style.transform = "");
+  // نمایش تدریجی بخش‌ها
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .12 }) : null;
+  $$(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+  // هدر
+  addEventListener("scroll", () => $(".top").classList.toggle("sc", scrollY > 30), { passive: true });
+})();
