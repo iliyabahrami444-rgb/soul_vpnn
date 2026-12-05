@@ -1,6 +1,6 @@
 /* ================= تنظیمات (اینجا را ویرایش کن) ================= */
 const CONFIG = {
-  pricePerGB: 5600,
+  pricePerGB: 8700,
   bioPlans: {
     bio_1m: { name: "Bio VPN یک‌ماهه", price: 250000, months: 1 },
     bio_3m: { name: "Bio VPN سه‌ماهه", price: 450000, months: 3 },
