@@ -612,7 +612,7 @@ function goStep(n) {
   n = Math.max(1, Math.min(4, n));
   $("#wview").style.setProperty("--dx", (n >= wcur ? -46 : 46) + "px");
   wcur = n;
-  wcur = n;
+
 if (n === 3) fillTelegramInfo();
   $$(".wstep").forEach(x => x.classList.toggle("on", +x.dataset.s === n));
   $$("#rail li").forEach(li => { const i = +li.dataset.s; li.classList.toggle("on", i === n); li.classList.toggle("done", i < n); });
