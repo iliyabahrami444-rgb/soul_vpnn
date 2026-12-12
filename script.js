@@ -1,3 +1,16 @@
+
+/* ---------- Telegram Mini App ---------- */
+(() => {
+  const tg = window.Telegram?.WebApp;
+
+  if (!tg) return;
+
+  tg.ready();
+  tg.expand();
+
+  document.documentElement.classList.add("telegram-mini-app");
+})();
+
 /* ================= تنظیمات (اینجا را ویرایش کن) ================= */
 const CONFIG = {
   pricePerGB: 5600,
