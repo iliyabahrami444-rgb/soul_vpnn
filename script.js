@@ -7,7 +7,8 @@
 
   tg.ready();
   tg.expand();
-
+  
+  window.SOUL_TG_USER = tg.initDataUnsafe?.user || null;
   document.documentElement.classList.add("telegram-mini-app");
 })();
 
