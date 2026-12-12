@@ -37,25 +37,27 @@ const fa = n => Number(n).toLocaleString("fa-IR");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const toEn = s => String(s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 /* ---------- پر کردن خودکار اطلاعات تلگرام ---------- */
-(() => {
-  const user = window.SOUL_TG_USER;
+function fillTelegramInfo() {
+  const tg = window.Telegram?.WebApp;
+  const user = tg?.initDataUnsafe?.user || window.SOUL_TG_USER;
+
   if (!user) return;
 
   const nameInput = document.querySelector("#fName");
   const tgInput = document.querySelector("#fTg");
 
-  if (nameInput && !nameInput.value.trim()) {
-    const fullName = [user.first_name, user.last_name]
-      .filter(Boolean)
-      .join(" ");
+  const fullName = [user.first_name, user.last_name]
+    .filter(Boolean)
+    .join(" ");
 
-    if (fullName) nameInput.value = fullName;
+  if (nameInput && !nameInput.value.trim() && fullName) {
+    nameInput.value = fullName;
   }
 
   if (tgInput && !tgInput.value.trim() && user.username) {
     tgInput.value = "@" + user.username;
   }
-})();
+}
 
 /* ---------- ذخیره‌سازی ---------- */
 const store = {
