@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>پشتیبانی Soul VPN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#070b18;--bg2:#0d1430;--card:#111a3a;--line:rgba(255,255,255,.09);--txt:#eef2ff;--mut:#8e9ac0;--amber:#ffb23e;--grad:linear-gradient(135deg,#ffcf6b,#ff8a3d 55%,#ff5e5e)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.7;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#app{display:flex;flex-direction:column;height:var(--tg-viewport-stable-height,100vh);max-width:640px;margin:0 auto;position:relative;background:radial-gradient(500px 300px at 90% -5%,rgba(255,138,61,.16),transparent 70%),radial-gradient(420px 300px at 0% 100%,rgba(61,139,255,.14),transparent 70%)}
+header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(13,20,48,.86)}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:900;background:var(--grad);color:#1a0c00;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+header h1{font-size:15.5px;font-weight:900;line-height:1.4}
+header small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+header small i{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:ping 1.8s infinite}
+header small.off i{background:#ffd166;animation:none}
+header .grow{flex:1;min-width:0}
+header .grow h1,header .grow small span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.iconbtn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.06);font-size:18px;display:grid;place-items:center;flex:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(61,220,132,.6)}100%{box-shadow:0 0 0 8px rgba(61,220,132,0)}}
+.scroll{flex:1;overflow-y:auto;padding:12px 12px 90px;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.tabs button,.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font-size:13px;font-weight:700;white-space:nowrap;transition:.2s}
+.tabs button.on,.chip.on{background:var(--grad);color:#1a0c00;border-color:transparent}
+.tk{display:flex;gap:12px;align-items:center;width:100%;text-align:right;padding:12px;border-radius:18px;margin-bottom:8px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);animation:up .35s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+.tk:active{transform:scale(.98)}
+.tk .mid{flex:1;min-width:0}
+.tk b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk p{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .end{display:grid;justify-items:end;gap:4px;font-size:11px;color:var(--mut)}
+.badge{min-width:21px;height:21px;border-radius:11px;padding:0 6px;background:var(--grad);color:#1a0c00;font-weight:900;font-size:12px;display:grid;place-items:center;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+.st{font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid}
+.st.open{color:#ffd166;border-color:rgba(255,209,102,.45)}.st.answered{color:#6ee7ff;border-color:rgba(110,231,255,.45)}.st.closed{color:#8e9ac0;border-color:var(--line)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{transform:scale(0)}}
+.fab{position:absolute;bottom:18px;left:16px;padding:13px 22px;border-radius:999px;background:var(--grad);color:#1a0c00;font-weight:900;box-shadow:0 14px 34px rgba(255,122,47,.45);z-index:5;animation:up .4s both}
+.empty{text-align:center;color:var(--mut);padding:60px 20px}.empty .big{font-size:54px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+h2{font-size:15px;margin:6px 2px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+select,textarea,.field{width:100%;background:rgba(5,8,20,.7);border:1px solid var(--line);border-radius:16px;padding:11px 14px;outline:none}
+textarea:focus,select:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,178,62,.15)}
+.primary{width:100%;padding:13px;border-radius:999px;background:var(--grad);color:#1a0c00;font-weight:900;margin-top:12px}
+.primary:disabled{opacity:.5}
+.faq{border:1px dashed rgba(110,231,255,.45);background:rgba(110,231,255,.06);border-radius:16px;padding:10px 14px;margin-top:10px;font-size:13px;animation:up .3s both}
+.faq summary{cursor:pointer;font-weight:800;color:#cfeaff}.faq div{white-space:pre-wrap;color:#cfd8f7;margin-top:6px}
+.order{font-size:12.5px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:rgba(255,255,255,.04);color:var(--mut);text-align:center}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.day{align-self:center;font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.06);border-radius:999px;padding:1px 12px;margin:8px 0}
+.b{max-width:82%;padding:8px 12px 5px;border-radius:18px;font-size:14px;white-space:pre-wrap;word-break:break-word;animation:pop2 .28s cubic-bezier(.34,1.4,.64,1) both}
+.b.me{align-self:flex-start;background:var(--grad);color:#1a0c00;border-bottom-right-radius:5px}
+.b.them{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.b.sys{align-self:center;background:transparent;border:1px dashed var(--line);color:var(--mut);font-size:12px;text-align:center}
+.b img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:2px 0 4px;cursor:zoom-in}
+.b time{display:block;font-size:10.5px;opacity:.65;direction:ltr;text-align:left}
+@keyframes pop2{from{opacity:0;transform:translateY(10px) scale(.92)}}
+.composer{position:absolute;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(13,20,48,.95);border-top:1px solid var(--line)}
+.composer .row{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;resize:none;max-height:120px;border-radius:20px;padding:9px 14px}
+.send{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#1a0c00;font-size:19px;flex:none;transition:transform .2s}
+.send:active{transform:scale(.86)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.preview{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-bottom:6px}.preview img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+.stars{display:flex;justify-content:center;gap:6px;direction:ltr}.stars button{font-size:32px;color:#3a4470;transition:transform .2s}.stars button.on{color:#ffc53d;transform:scale(1.15)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:50;animation:up .2s}.lightbox img{max-width:96%;max-height:92%;border-radius:8px}
+.toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:var(--grad);color:#1a0c00;font-weight:800;padding:8px 20px;border-radius:999px;z-index:40;animation:up .3s both;white-space:nowrap;max-width:94%}
+.skel{height:64px;border-radius:18px;margin-bottom:8px;background:linear-gradient(90deg,#0f1736 25%,#1a2450 50%,#0f1736 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+const cfg = window.SOUL_CONFIG || {};
+const API = (cfg.supabaseUrl || "https://uzfrbjmlhwletmjaekpc.supabase.co") + "/functions/v1/support-webhook";
+const initData = tg ? tg.initData : "";
+const CATS = [["pay","💳","رسید و پرداخت"],["delivery","📭","کانفیگ/اکانت نرسیده"],["connect","🔌","اتصال و سرعت"],["sales","🛒","سؤال قبل از خرید"],["other","✍️","موضوع دیگر"]];
+const STAT = { open: "در انتظار پاسخ", answered: "پاسخ داده شد", closed: "بسته" };
+const ORD = { pending: "منتظر تأیید پرداخت", paid: "پرداخت تأیید شده", done: "تحویل شده" };
+const ERR = { auth: "برای امنیت، صفحه را ببند و دوباره از داخل ربات باز کن.", too_many_tickets: "تعداد تیکت‌های باز یا امروزت زیاد است؛ ادامه را در همان تیکت‌ها بنویس.", too_many: "تعداد پیام‌ها زیاد شد؛ کمی بعد دوباره امتحان کن.", image: "ارسال عکس ناموفق بود." };
+const app = document.getElementById("app");
+const S = { admin: false, online: true, tickets: [], faqs: [], orders: [], view: "list", filter: "open", ticket: null, lastId: 0, timer: null };
+
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const on = (e, f) => { e.addEventListener("click", f); return e; };
+const haptic = k => { try { k === "ok" ? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred("light"); } catch {} };
+const toast = m => { const t = h("div", "toast", m); app.appendChild(t); setTimeout(() => t.remove(), 2800); };
+const fa = n => Number(n).toLocaleString("fa-IR");
+const time = d => new Date(d).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+const day = d => new Date(d).toLocaleDateString("fa-IR", { month: "long", day: "numeric" });
+const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 60 ? "الان" : s < 3600 ? fa(Math.floor(s / 60)) + " دقیقه" : s < 86400 ? fa(Math.floor(s / 3600)) + " ساعت" : day(d); };
+
+async function call(action, data = {}) {
+  let r;
+  try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, initData, ...data }) }); }
+  catch { throw new Error("ارتباط برقرار نشد؛ اینترنت یا VPN را بررسی کن."); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(ERR[j.error] || "خطایی رخ داد؛ دوباره امتحان کن.");
+  return j;
+}
+
+function header(title, sub, opts = {}) {
+  const hd = h("header");
+  if (opts.back) hd.appendChild(on(h("button", "iconbtn", "→"), () => go("list")));
+  const av = h("div", "av");
+  if (opts.avatar) av.textContent = opts.avatar;
+  else { const i = h("img"); i.src = "icon.png"; i.alt = ""; i.onerror = () => { i.remove(); av.textContent = "S"; }; av.appendChild(i); }
+  hd.appendChild(av);
+  const g = h("div", "grow"); g.appendChild(h("h1", null, title));
+  const sm = h("small", S.online || opts.plain ? "" : "off"); if (!opts.plain) sm.appendChild(h("i")); sm.appendChild(h("span", null, sub)); g.appendChild(sm); hd.appendChild(g);
+  if (opts.action) hd.appendChild(opts.action);
+  return hd;
+}
+function screen(...nodes) { app.replaceChildren(...nodes); }
+function go(view, ticket) {
+  clearInterval(S.timer); S.view = view; S.ticket = ticket || null;
+  if (tg && tg.BackButton) view === "list" ? tg.BackButton.hide() : tg.BackButton.show();
+  if (view === "list") { renderList(); S.timer = setInterval(refreshList, 8000); refreshList(); }
+  else if (view === "new") renderNew();
+  else if (view === "tests") renderTests();
+  else openChat(ticket);
+}
+
+// ───── فهرست گفتگوها ─────
+async function refreshList() {
+  if (document.hidden || S.view !== "list") return;
+  try { const j = await call("list"); const changed = JSON.stringify(j.tickets) !== JSON.stringify(S.tickets) || j.online !== S.online; S.tickets = j.tickets; S.online = j.online; if (changed && S.view === "list") renderList(); } catch {}
+}
+function renderList() {
+  const toggle = S.admin ? on(h("button", "chip" + (S.online ? " on" : ""), S.online ? "🟢 آنلاین" : "🟡 آفلاین"), async () => { try { const j = await call("online", { value: !S.online }); S.online = j.online; haptic("ok"); renderList(); } catch (e) { toast(e.message); } }) : null;
+  const sc = h("div", "scroll");
+  let list = S.tickets;
+  if (S.admin) {
+    const tabs = h("div", "tabs");
+    [["open", "در انتظار"], ["answered", "پاسخ‌داده"], ["closed", "بسته"], ["all", "همه"]].forEach(([k, l]) => {
+      const n = k === "all" ? S.tickets.length : S.tickets.filter(t => t.status === k).length;
+      tabs.appendChild(on(h("button", S.filter === k ? "on" : "", `${l} ${fa(n)}`), () => { S.filter = k; renderList(); }));
+    });
+    sc.appendChild(tabs);
+    if (S.filter !== "all") list = list.filter(t => t.status === S.filter);
+  }
+  if (!list.length) {
+    const e = h("div", "empty"); e.appendChild(h("div", "big", "💬"));
+    e.appendChild(h("p", null, S.admin ? "تیکتی در این بخش نیست." : "هنوز تیکتی نداری. سؤال یا مشکلت را با «تیکت جدید» بفرست."));
+    sc.appendChild(e);
+  }
+  list.forEach((t, i) => {
+    const b = h("button", "tk"); b.style.animationDelay = Math.min(i, 8) * 40 + "ms";
+    b.appendChild(h("div", "av", (CATS.find(c => c[0] === t.category) || CATS[4])[1]));
+    const mid = h("div", "mid"); mid.appendChild(h("b", null, `#${t.id} · ${t.subject}`));
+    mid.appendChild(h("p", null, (S.admin ? (t.username ? "@" + t.username + ": " : (t.name || "") + ": ") : (t.last_sender === "admin" ? "پشتیبان: " : "")) + (t.last_text || "")));
+    b.appendChild(mid);
+    const end = h("div", "end"); end.appendChild(h("span", null, ago(t.updated_at)));
+    const unread = S.admin ? t.unread_admin : t.unread_user;
+    end.appendChild(unread ? h("span", "badge", fa(unread)) : h("span", "st " + t.status, STAT[t.status]));
+    b.appendChild(end); on(b, () => { haptic(); go("chat", t.id); }); sc.appendChild(b);
+  });
+  const hd = header(S.admin ? "پنل پشتیبانی" : "پشتیبانی Soul VPN", S.online ? "آنلاین" : "آفلاین — پیامت می‌ماند", { action: toggle });
+  if (S.admin) { const gift = on(h("button", "iconbtn", "🎁"), () => go("tests")); gift.title = "کانفیگ‌های تست"; hd.appendChild(gift); }
+  const nodes = [hd, sc];
+  if (!S.admin) nodes.push(on(h("button", "fab", "＋ تیکت جدید"), () => go("new")));
+  const top = app.querySelector(".scroll")?.scrollTop || 0;
+  screen(...nodes); sc.scrollTop = top;
+}
+
+// ───── کانفیگ‌های تست (فقط ادمین) ─────
+function renderTests() {
+  const sc = h("div", "scroll"); sc.style.paddingBottom = "24px";
+  const stats = h("div", "chips"), ta = h("textarea"), add = h("button", "primary", "افزودن کانفیگ‌ها"), list = h("div");
+  ta.rows = 5; ta.dir = "ltr"; ta.placeholder = "vless://...\nvmess://...  (هر کانفیگ در یک خط)";
+  list.style.marginTop = "14px";
+  sc.append(stats, ta, add, list);
+  screen(header("کانفیگ‌های تست", "هر مشتری یک کانفیگ مخصوص خودش", { back: true, plain: true, avatar: "🎁" }), sc);
+  async function load() {
+    try {
+      const j = await call("tests"), free = j.items.filter(x => !x.claimed_chat).length;
+      stats.replaceChildren(h("span", "chip on", `آزاد ${fa(free)}`), h("span", "chip", `داده‌شده ${fa(j.items.length - free)}`), h("span", "chip", `همه ${fa(j.items.length)}`));
+      list.replaceChildren();
+      j.items.forEach(x => {
+        const row = h("div", "tk"), mid = h("div", "mid"), c = h("p", null, x.config); c.dir = "ltr";
+        mid.append(h("b", null, x.claimed_chat ? `✅ ${x.claimed_username ? "@" + x.claimed_username : x.claimed_chat}` : "🟢 آزاد"), c); row.appendChild(mid);
+        if (x.claimed_chat) row.appendChild(h("span", "st closed", day(x.claimed_at)));
+        else row.appendChild(on(h("button", "iconbtn", "🗑"), async () => { try { await call("tests_del", { id: x.id }); await load(); } catch (e) { toast(e.message); } }));
+        list.appendChild(row);
+      });
+    } catch (e) { toast(e.message); }
+  }
+  on(add, async () => {
+    if (!ta.value.trim()) return; add.disabled = true;
+    try { const j = await call("tests_add", { text: ta.value }); ta.value = ""; haptic("ok"); toast(`${fa(j.added)} کانفیگ اضافه شد`); await load(); }
+    catch (e) { toast(e.message); }
+    add.disabled = false;
+  });
+  load();
+}
+
+// ───── تیکت جدید ─────
+function renderNew() {
+  let cat = null, image = null;
+  const sc = h("div", "scroll"); sc.style.paddingBottom = "24px";
+  sc.appendChild(h("h2", null, "۱) موضوع چیست؟"));
+  const chips = h("div", "chips");
+  CATS.forEach(([k, ic, l]) => chips.appendChild(on(h("button", "chip", `${ic} ${l}`), e => { cat = k; [...chips.children].forEach(c => c.classList.remove("on")); e.currentTarget.classList.add("on"); haptic(); check(); })));
+  sc.appendChild(chips);
+  let sel = null;
+  if (S.orders.length) {
+    sc.appendChild(h("h2", null, "۲) درباره کدام سفارش؟ (اختیاری)"));
+    sel = h("select"); sel.appendChild(new Option("هیچ‌کدام", ""));
+    S.orders.forEach(o => sel.appendChild(new Option(`${o.order_no} — ${o.kind === "bio" ? "Bio VPN" : o.gb + " گیگ"} — ${ORD[o.status] || o.status}`, o.order_no)));
+    sc.appendChild(sel);
+  }
+  sc.appendChild(h("h2", null, "مشکلت را توضیح بده"));
+  const ta = h("textarea"); ta.rows = 5; ta.maxLength = 2000; ta.placeholder = "مثلاً: از دیشب وصل نمی‌شود و این خطا را می‌دهد…";
+  sc.appendChild(ta);
+  const faqBox = h("div"); sc.appendChild(faqBox);
+  const pv = h("div", "preview");
+  const file = imagePicker(d => { image = d; pv.replaceChildren(); if (d) { const i = h("img"); i.src = d; pv.appendChild(i); pv.appendChild(h("span", null, "عکس پیوست شد")); } check(); });
+  sc.appendChild(on(h("button", "chip", "📎 پیوست عکس/اسکرین‌شات"), () => file.click())); sc.appendChild(pv);
+  const send = h("button", "primary", "ارسال تیکت"); send.disabled = true; sc.appendChild(send);
+  function check() { send.disabled = !cat || (!ta.value.trim() && !image); }
+  const norm = t => t.replace(/ي/g, "ی").replace(/ك/g, "ک").split(/[\s؟?!.،,]+/).filter(w => w.length >= 3);
+  ta.addEventListener("input", () => {
+    check();
+    const mine = new Set(norm(ta.value));
+    const hits = S.faqs.map(f => ({ f, s: norm(f.q).filter(w => mine.has(w)).length })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 2);
+    const key = hits.map(x => x.f.q).join("|"); if (faqBox.dataset.k === key) return; faqBox.dataset.k = key; faqBox.replaceChildren();
+    hits.forEach(({ f }) => { const d = h("details", "faq"); d.appendChild(h("summary", null, "💡 شاید کمک کند: " + f.q)); d.appendChild(h("div", null, f.a)); faqBox.appendChild(d); });
+  });
+  on(send, async () => {
+    send.disabled = true; send.textContent = "در حال ارسال…";
+    try { const j = await call("create", { category: cat, order_no: sel ? sel.value : "", text: ta.value.trim(), image }); haptic("ok"); go("chat", j.ticket.id); }
+    catch (e) { toast(e.message); send.textContent = "ارسال تیکت"; check(); }
+  });
+  screen(header("تیکت جدید", "هر موضوع، یک گفتگوی جدا", { back: true, plain: true, avatar: "✨" }), sc, file);
+}
+
+// ───── انتخاب و فشرده‌سازی عکس ─────
+function imagePicker(done) {
+  const f = h("input"); f.type = "file"; f.accept = "image/*"; f.hidden = true;
+  f.addEventListener("change", () => {
+    const file = f.files[0]; f.value = ""; if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = h("canvas"); c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); done(c.toDataURL("image/jpeg", .82)); };
+    img.onerror = () => toast("این فایل عکس نیست."); img.src = url;
+  });
+  return f;
+}
+
+// ───── گفتگو ─────
+function openChat(id) {
+  let image = null, lastDay = "", busy = false, info = null;
+  S.lastId = 0;
+  const sc = h("div", "scroll"), orderBox = h("div"), msgs = h("div", "msgs"), extra = h("div"); sc.append(orderBox, msgs, extra);
+  const comp = h("div", "composer"), quick = h("div", "quick"), pv = h("div", "preview"), row = h("div", "row");
+  const ta = h("textarea"); ta.rows = 1; ta.maxLength = 2000; ta.placeholder = "پیامت را بنویس…";
+  const file = imagePicker(d => { image = d; pv.replaceChildren(); if (d) { const i = h("img"); i.src = d; pv.append(i, on(h("button", "chip", "✕ حذف عکس"), () => { image = null; pv.replaceChildren(); })); } });
+  const send = h("button", "send", "➤");
+  row.append(on(h("button", "iconbtn", "📎"), () => file.click()), ta, send); comp.append(quick, pv, row);
+  if (S.admin) S.faqs.forEach(f => quick.appendChild(on(h("button", "chip", f.q), () => { ta.value = f.a; ta.dispatchEvent(new Event("input")); ta.focus(); })));
+  ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; sc.style.paddingBottom = comp.offsetHeight + 16 + "px"; });
+  const closeBtn = on(h("button", "chip", "✔ بستن"), async () => { try { await call("close", { ticket_id: id }); haptic("ok"); await load(true); } catch (e) { toast(e.message); } });
+
+  function bubble(m) {
+    const d = day(m.created_at); if (d !== lastDay) { lastDay = d; msgs.appendChild(h("div", "day", d)); }
+    const mine = m.sender === (S.admin ? "admin" : "user");
+    const b = h("div", "b " + (m.sender === "system" ? "sys" : mine ? "me" : "them"));
+    if (m.url) { const i = h("img"); i.src = m.url; i.alt = "عکس پیوست"; on(i, () => { const l = h("div", "lightbox"), big = h("img"); big.src = m.url; l.appendChild(big); on(l, () => l.remove()); app.appendChild(l); }); b.appendChild(i); }
+    if (m.body) b.appendChild(document.createTextNode(m.body));
+    if (m.sender !== "system") { const t = h("time", null, time(m.created_at)); if (mine) { t.dataset.mine = "1"; t.textContent = time(m.created_at) + " ✓"; t.dataset.t = time(m.created_at); } b.appendChild(t); }
+    msgs.appendChild(b);
+  }
+  async function load(force) {
+    if (busy && !force) return; if (document.hidden) return; busy = true;
+    try {
+      const j = await call("thread", { ticket_id: id, after: S.lastId });
+      if (S.view !== "chat" || S.ticket !== id) return;
+      const first = !info; info = j.ticket;
+      const near = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140;
+      j.messages.forEach(m => { if (m.id > S.lastId) { bubble(m); S.lastId = m.id; if (!first && m.sender !== (S.admin ? "admin" : "user")) haptic(); } });
+      const seen = !(S.admin ? info.unread_user : info.unread_admin);
+      msgs.querySelectorAll("time[data-mine]").forEach(t => t.textContent = t.dataset.t + (seen ? " ✓✓" : " ✓"));
+      const title = app.querySelector("header h1"); if (title) title.textContent = `#${info.id} · ${info.subject}`;
+      const sub = app.querySelector("header small span"); if (sub) sub.textContent = STAT[info.status] + (S.admin ? ` — ${info.name || ""} ${info.username ? "@" + info.username : ""}` : "");
+      closeBtn.hidden = info.status === "closed";
+      orderBox.replaceChildren();
+      if (j.order) orderBox.appendChild(h("div", "order", `📦 ${j.order.order_no} — ${j.order.kind === "bio" ? "Bio VPN" : j.order.gb + " گیگ"} — ${fa(j.order.price)} تومان — ${ORD[j.order.status] || j.order.status}${j.order.receipt && j.order.status === "pending" ? " — رسید رسیده" : ""}`));
+      if (first || extra.dataset.k !== info.status + info.rating) rating();
+      if (first || (j.messages.length && near)) sc.scrollTo({ top: sc.scrollHeight, behavior: first ? "auto" : "smooth" });
+    } catch (e) { if (!info) { toast(e.message); } } finally { busy = false; }
+  }
+  function rating() {
+    extra.dataset.k = info.status + info.rating; extra.replaceChildren();
+    if (info.status !== "closed") return;
+    const box = h("div", "empty"); box.style.padding = "18px";
+    if (info.rating) box.appendChild(h("p", null, `امتیاز: ${"★".repeat(info.rating)}`));
+    else if (!S.admin) {
+      box.appendChild(h("p", null, "از پشتیبانی راضی بودی؟")); const st = h("div", "stars");
+      for (let n = 1; n <= 5; n++) st.appendChild(on(h("button", null, "★"), async () => { [...st.children].forEach((c, i) => c.classList.toggle("on", i < n)); try { await call("rate", { ticket_id: id, stars: n }); haptic("ok"); toast("ممنون از امتیازت 🌟"); } catch (e) { toast(e.message); } }));
+      box.appendChild(st);
+    }
+    box.appendChild(h("p", null, "با فرستادن پیام، تیکت دوباره باز می‌شود.")); extra.appendChild(box);
+  }
+  on(send, async () => {
+    const text = ta.value.trim(); if (!text && !image) return;
+    send.disabled = true;
+    try { await call("send", { ticket_id: id, text, image }); ta.value = ""; image = null; pv.replaceChildren(); ta.style.height = "auto"; haptic("ok"); await load(true); sc.scrollTo({ top: sc.scrollHeight, behavior: "smooth" }); }
+    catch (e) { toast(e.message); }
+    send.disabled = false;
+  });
+  screen(header(`تیکت #${id}`, "در حال بارگذاری…", { back: true, plain: true, action: closeBtn }), sc, comp, file);
+  sc.style.paddingBottom = comp.offsetHeight + 16 + "px";
+  load(); S.timer = setInterval(load, 4000);
+}
+
+async function start() {
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#0d1430"); tg.setBackgroundColor("#070b18"); tg.BackButton.onClick(() => go("list")); } catch {} }
+  if (!initData) {
+    const e = h("div", "empty"); e.appendChild(h("div", "big", "🔒")); e.appendChild(h("p", null, "این صفحه را از داخل ربات پشتیبانی باز کن."));
+    const a = h("a", "primary", "باز کردن ربات"); a.href = "https://t.me/P_soulvpnsupportbot"; a.style.display = "block"; a.style.textDecoration = "none"; e.appendChild(a);
+    screen(header("پشتیبانی Soul VPN", "", { plain: true }), e); return;
+  }
+  const sk = h("div", "scroll"); for (let i = 0; i < 4; i++) sk.appendChild(h("div", "skel"));
+  screen(header("پشتیبانی Soul VPN", "در حال اتصال…", { plain: true }), sk);
+  try {
+    const j = await call("init"); Object.assign(S, { admin: j.admin, online: j.online, tickets: j.tickets, faqs: j.faqs, orders: j.orders });
+    const q = Number(new URLSearchParams(location.search).get("t"));
+    if (q && S.tickets.some(t => t.id === q)) go("chat", q); else go("list");
+  } catch (e) {
+    const x = h("div", "empty"); x.appendChild(h("div", "big", "⚠️")); x.appendChild(h("p", null, e.message)); x.appendChild(on(h("button", "primary", "تلاش دوباره"), start));
+    screen(header("پشتیبانی Soul VPN", "", { plain: true }), x);
+  }
+}
+start();
+})();
+</script>
+</body>
+</html>
